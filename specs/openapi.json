@@ -158,6 +158,75 @@
         },
         "type": "object"
       },
+      "Finding": {
+        "additionalProperties": false,
+        "properties": {
+          "action": {
+            "type": "string"
+          },
+          "note": {
+            "type": "string"
+          },
+          "osv": {
+            "items": {
+              "type": "string"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          },
+          "package": {
+            "type": "string"
+          },
+          "package_version": {
+            "type": "string"
+          },
+          "reason": {
+            "type": "string"
+          },
+          "registry_type": {
+            "type": "string"
+          },
+          "server": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string"
+          },
+          "version": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "reason",
+          "server",
+          "version",
+          "registry_type",
+          "package",
+          "package_version"
+        ],
+        "type": "object"
+      },
+      "FindingsPage": {
+        "additionalProperties": false,
+        "properties": {
+          "findings": {
+            "items": {
+              "$ref": "#/components/schemas/SweepFinding"
+            },
+            "type": "array"
+          },
+          "importedThrough": {
+            "format": "date-time",
+            "type": "string"
+          }
+        },
+        "required": [
+          "findings"
+        ],
+        "type": "object"
+      },
       "GitHubOIDCTokenExchangeInputBody": {
         "additionalProperties": false,
         "properties": {
@@ -201,6 +270,27 @@
         },
         "required": [
           "status"
+        ],
+        "type": "object"
+      },
+      "HistoryPage": {
+        "additionalProperties": false,
+        "properties": {
+          "entries": {
+            "items": {
+              "$ref": "#/components/schemas/ModerationEntry"
+            },
+            "type": "array"
+          },
+          "versionsTakenDown": {
+            "description": "Distinct versions placed on a hold since moderation history began, including versions subsequently restored.",
+            "format": "int64",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "entries",
+          "versionsTakenDown"
         ],
         "type": "object"
       },
@@ -389,6 +479,62 @@
         ],
         "type": "object"
       },
+      "ModerationEntry": {
+        "additionalProperties": false,
+        "properties": {
+          "action": {
+            "type": "string"
+          },
+          "actor": {
+            "type": "string"
+          },
+          "at": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "detail": {},
+          "findingId": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "id": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "reason": {
+            "type": "string"
+          },
+          "target": {
+            "type": "string"
+          },
+          "version": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "at",
+          "actor",
+          "action",
+          "target"
+        ],
+        "type": "object"
+      },
+      "NamespaceBlockListBody": {
+        "additionalProperties": false,
+        "properties": {
+          "namespaces": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "namespaces"
+        ],
+        "type": "object"
+      },
       "OIDCTokenExchangeInputBody": {
         "additionalProperties": false,
         "properties": {
@@ -399,6 +545,34 @@
         },
         "required": [
           "oidc_token"
+        ],
+        "type": "object"
+      },
+      "ObserveInputBody": {
+        "additionalProperties": false,
+        "properties": {
+          "finalBatch": {
+            "description": "Advance the import checkpoint once all findings from this report have been submitted.",
+            "type": "boolean"
+          },
+          "findings": {
+            "items": {
+              "$ref": "#/components/schemas/Finding"
+            },
+            "maxItems": 100,
+            "type": [
+              "array",
+              "null"
+            ]
+          },
+          "observedAt": {
+            "format": "date-time",
+            "type": "string"
+          }
+        },
+        "required": [
+          "observedAt",
+          "findings"
         ],
         "type": "object"
       },
@@ -495,6 +669,35 @@
         ],
         "type": "object"
       },
+      "PackageReference": {
+        "additionalProperties": false,
+        "properties": {
+          "identifier": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "registryBaseUrl": {
+            "type": "string"
+          },
+          "registryType": {
+            "enum": [
+              "npm",
+              "pypi"
+            ],
+            "type": "string"
+          },
+          "version": {
+            "description": "Exact package version, including an empty string for an unpinned reference.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "registryType",
+          "identifier",
+          "version"
+        ],
+        "type": "object"
+      },
       "PingBody": {
         "additionalProperties": false,
         "properties": {
@@ -555,6 +758,53 @@
         ],
         "type": "object"
       },
+      "RemovalInputBody": {
+        "additionalProperties": false,
+        "properties": {
+          "package": {
+            "$ref": "#/components/schemas/PackageReference"
+          },
+          "reason": {
+            "maxLength": 500,
+            "type": "string"
+          },
+          "revision": {
+            "description": "Omit to preview. Supply the returned revision to apply.",
+            "pattern": "^[0-9a-f]{64}$",
+            "type": "string"
+          },
+          "server": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "version": {
+            "minLength": 1,
+            "type": "string"
+          }
+        },
+        "required": [
+          "server",
+          "version",
+          "package"
+        ],
+        "type": "object"
+      },
+      "RemovalPreview": {
+        "additionalProperties": false,
+        "properties": {
+          "remaining": {
+            "$ref": "#/components/schemas/ServerJSON"
+          },
+          "revision": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "revision",
+          "remaining"
+        ],
+        "type": "object"
+      },
       "Repository": {
         "additionalProperties": false,
         "properties": {
@@ -598,6 +848,34 @@
             "description": "Official MCP registry metadata"
           }
         },
+        "type": "object"
+      },
+      "ReviewInputBody": {
+        "additionalProperties": false,
+        "properties": {
+          "outcome": {
+            "enum": [
+              "actioned",
+              "dismissed"
+            ],
+            "type": "string"
+          },
+          "reason": {
+            "maxLength": 500,
+            "minLength": 1,
+            "type": "string"
+          },
+          "revision": {
+            "format": "int64",
+            "minimum": 1,
+            "type": "integer"
+          }
+        },
+        "required": [
+          "revision",
+          "outcome",
+          "reason"
+        ],
         "type": "object"
       },
       "ServerJSON": {
@@ -786,6 +1064,42 @@
           "domain",
           "timestamp",
           "signed_timestamp"
+        ],
+        "type": "object"
+      },
+      "SweepFinding": {
+        "additionalProperties": false,
+        "properties": {
+          "evidence": {
+            "$ref": "#/components/schemas/Finding"
+          },
+          "firstSeen": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "id": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "lastSeen": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "reviewed": {
+            "type": "boolean"
+          },
+          "revision": {
+            "format": "int64",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "id",
+          "evidence",
+          "firstSeen",
+          "lastSeen",
+          "revision",
+          "reviewed"
         ],
         "type": "object"
       },
@@ -985,6 +1299,518 @@
   },
   "openapi": "3.1.0",
   "paths": {
+    "/v0.1/admin/moderation-history": {
+      "get": {
+        "operationId": "moderation-history-v0.1",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "Authorization",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Show previous decisions for this finding.",
+            "explode": false,
+            "in": "query",
+            "name": "findingId",
+            "schema": {
+              "description": "Show previous decisions for this finding.",
+              "format": "int64",
+              "minimum": 0,
+              "type": "integer"
+            }
+          },
+          {
+            "explode": false,
+            "in": "query",
+            "name": "before",
+            "schema": {
+              "format": "int64",
+              "minimum": 0,
+              "type": "integer"
+            }
+          },
+          {
+            "explode": false,
+            "in": "query",
+            "name": "limit",
+            "schema": {
+              "default": 100,
+              "format": "int64",
+              "maximum": 200,
+              "minimum": 1,
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HistoryPage"
+                }
+              }
+            },
+            "description": "OK",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "default": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorModel"
+                }
+              }
+            },
+            "description": "Error"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Read moderation history",
+        "tags": [
+          "admin"
+        ]
+      }
+    },
+    "/v0.1/admin/namespace-blocks": {
+      "get": {
+        "operationId": "list-namespace-blocks-v0.1",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "Authorization",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NamespaceBlockListBody"
+                }
+              }
+            },
+            "description": "OK",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "default": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorModel"
+                }
+              }
+            },
+            "description": "Error"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "List blocked publisher namespaces",
+        "tags": [
+          "admin"
+        ]
+      }
+    },
+    "/v0.1/admin/namespace-blocks/{namespace}": {
+      "delete": {
+        "operationId": "unblock-namespace-v0.1",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "Authorization",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-Moderation-Reason",
+            "schema": {
+              "maxLength": 500,
+              "type": "string"
+            }
+          },
+          {
+            "description": "Publisher namespace, e.g. io.github.example",
+            "in": "path",
+            "name": "namespace",
+            "required": true,
+            "schema": {
+              "description": "Publisher namespace, e.g. io.github.example",
+              "maxLength": 253,
+              "minLength": 1,
+              "pattern": "^[a-zA-Z0-9]([a-zA-Z0-9-]*[a-zA-Z0-9])?([.][a-zA-Z0-9]([a-zA-Z0-9-]*[a-zA-Z0-9])?)*$",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "No Content"
+          },
+          "default": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorModel"
+                }
+              }
+            },
+            "description": "Error"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Unblock a publisher namespace",
+        "tags": [
+          "admin"
+        ]
+      },
+      "put": {
+        "operationId": "block-namespace-v0.1",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "Authorization",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-Moderation-Reason",
+            "schema": {
+              "maxLength": 500,
+              "type": "string"
+            }
+          },
+          {
+            "description": "Publisher namespace, e.g. io.github.example",
+            "in": "path",
+            "name": "namespace",
+            "required": true,
+            "schema": {
+              "description": "Publisher namespace, e.g. io.github.example",
+              "maxLength": 253,
+              "minLength": 1,
+              "pattern": "^[a-zA-Z0-9]([a-zA-Z0-9-]*[a-zA-Z0-9])?([.][a-zA-Z0-9]([a-zA-Z0-9-]*[a-zA-Z0-9])?)*$",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "No Content"
+          },
+          "default": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorModel"
+                }
+              }
+            },
+            "description": "Error"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Block a publisher namespace",
+        "tags": [
+          "admin"
+        ]
+      }
+    },
+    "/v0.1/admin/package-removal": {
+      "post": {
+        "operationId": "remove-package-reference-v0.1",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "Authorization",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RemovalInputBody"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RemovalPreview"
+                }
+              }
+            },
+            "description": "OK",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "default": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorModel"
+                }
+              }
+            },
+            "description": "Error"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Preview or apply removal of one exact package reference",
+        "tags": [
+          "admin"
+        ]
+      }
+    },
+    "/v0.1/admin/sweep-findings": {
+      "get": {
+        "operationId": "list-sweep-findings-v0.1",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "Authorization",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "explode": false,
+            "in": "query",
+            "name": "after",
+            "schema": {
+              "format": "int64",
+              "minimum": 0,
+              "type": "integer"
+            }
+          },
+          {
+            "explode": false,
+            "in": "query",
+            "name": "limit",
+            "schema": {
+              "default": 100,
+              "format": "int64",
+              "maximum": 200,
+              "minimum": 1,
+              "type": "integer"
+            }
+          },
+          {
+            "description": "Include reviewed findings.",
+            "explode": false,
+            "in": "query",
+            "name": "all",
+            "schema": {
+              "description": "Include reviewed findings.",
+              "type": "boolean"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FindingsPage"
+                }
+              }
+            },
+            "description": "OK",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "default": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorModel"
+                }
+              }
+            },
+            "description": "Error"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "List open sweep findings",
+        "tags": [
+          "admin"
+        ]
+      },
+      "post": {
+        "operationId": "observe-sweep-findings-v0.1",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "Authorization",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ObserveInputBody"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "No Content"
+          },
+          "default": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorModel"
+                }
+              }
+            },
+            "description": "Error"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Record findings from a sweep",
+        "tags": [
+          "admin"
+        ]
+      }
+    },
+    "/v0.1/admin/sweep-findings/{id}/review": {
+      "post": {
+        "operationId": "review-sweep-finding-v0.1",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "Authorization",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "format": "int64",
+              "minimum": 1,
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReviewInputBody"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "No Content"
+          },
+          "default": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorModel"
+                }
+              }
+            },
+            "description": "Error"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Record a decision on the reviewed evidence",
+        "tags": [
+          "admin"
+        ]
+      }
+    },
     "/v0.1/auth/dns": {
       "post": {
         "description": "Authenticate using DNS TXT record public key and signed timestamp",
@@ -1437,6 +2263,14 @@
         "operationId": "update-server-all-versions-status-v0.1",
         "parameters": [
           {
+            "in": "header",
+            "name": "X-Moderation-Reason",
+            "schema": {
+              "maxLength": 500,
+              "type": "string"
+            }
+          },
+          {
             "description": "Registry JWT token with publish or edit permissions",
             "in": "header",
             "name": "Authorization",
@@ -1636,6 +2470,14 @@
         "operationId": "edit-server-v0.1",
         "parameters": [
           {
+            "in": "header",
+            "name": "X-Moderation-Reason",
+            "schema": {
+              "maxLength": 500,
+              "type": "string"
+            }
+          },
+          {
             "description": "Registry JWT token with edit permissions",
             "in": "header",
             "name": "Authorization",
@@ -1720,6 +2562,14 @@
         "description": "Update the status metadata of a specific version of an MCP server. Requires publish or edit permission for the server. This endpoint allows changing status and status message without requiring the full server configuration.",
         "operationId": "update-server-status-v0.1",
         "parameters": [
+          {
+            "in": "header",
+            "name": "X-Moderation-Reason",
+            "schema": {
+              "maxLength": 500,
+              "type": "string"
+            }
+          },
           {
             "description": "Registry JWT token with publish or edit permissions",
             "in": "header",
@@ -1871,6 +2721,518 @@
         "summary": "Get version information",
         "tags": [
           "version"
+        ]
+      }
+    },
+    "/v0/admin/moderation-history": {
+      "get": {
+        "operationId": "moderation-history-v0",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "Authorization",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Show previous decisions for this finding.",
+            "explode": false,
+            "in": "query",
+            "name": "findingId",
+            "schema": {
+              "description": "Show previous decisions for this finding.",
+              "format": "int64",
+              "minimum": 0,
+              "type": "integer"
+            }
+          },
+          {
+            "explode": false,
+            "in": "query",
+            "name": "before",
+            "schema": {
+              "format": "int64",
+              "minimum": 0,
+              "type": "integer"
+            }
+          },
+          {
+            "explode": false,
+            "in": "query",
+            "name": "limit",
+            "schema": {
+              "default": 100,
+              "format": "int64",
+              "maximum": 200,
+              "minimum": 1,
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HistoryPage"
+                }
+              }
+            },
+            "description": "OK",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "default": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorModel"
+                }
+              }
+            },
+            "description": "Error"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Read moderation history",
+        "tags": [
+          "admin"
+        ]
+      }
+    },
+    "/v0/admin/namespace-blocks": {
+      "get": {
+        "operationId": "list-namespace-blocks-v0",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "Authorization",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NamespaceBlockListBody"
+                }
+              }
+            },
+            "description": "OK",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "default": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorModel"
+                }
+              }
+            },
+            "description": "Error"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "List blocked publisher namespaces",
+        "tags": [
+          "admin"
+        ]
+      }
+    },
+    "/v0/admin/namespace-blocks/{namespace}": {
+      "delete": {
+        "operationId": "unblock-namespace-v0",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "Authorization",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-Moderation-Reason",
+            "schema": {
+              "maxLength": 500,
+              "type": "string"
+            }
+          },
+          {
+            "description": "Publisher namespace, e.g. io.github.example",
+            "in": "path",
+            "name": "namespace",
+            "required": true,
+            "schema": {
+              "description": "Publisher namespace, e.g. io.github.example",
+              "maxLength": 253,
+              "minLength": 1,
+              "pattern": "^[a-zA-Z0-9]([a-zA-Z0-9-]*[a-zA-Z0-9])?([.][a-zA-Z0-9]([a-zA-Z0-9-]*[a-zA-Z0-9])?)*$",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "No Content"
+          },
+          "default": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorModel"
+                }
+              }
+            },
+            "description": "Error"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Unblock a publisher namespace",
+        "tags": [
+          "admin"
+        ]
+      },
+      "put": {
+        "operationId": "block-namespace-v0",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "Authorization",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-Moderation-Reason",
+            "schema": {
+              "maxLength": 500,
+              "type": "string"
+            }
+          },
+          {
+            "description": "Publisher namespace, e.g. io.github.example",
+            "in": "path",
+            "name": "namespace",
+            "required": true,
+            "schema": {
+              "description": "Publisher namespace, e.g. io.github.example",
+              "maxLength": 253,
+              "minLength": 1,
+              "pattern": "^[a-zA-Z0-9]([a-zA-Z0-9-]*[a-zA-Z0-9])?([.][a-zA-Z0-9]([a-zA-Z0-9-]*[a-zA-Z0-9])?)*$",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "No Content"
+          },
+          "default": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorModel"
+                }
+              }
+            },
+            "description": "Error"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Block a publisher namespace",
+        "tags": [
+          "admin"
+        ]
+      }
+    },
+    "/v0/admin/package-removal": {
+      "post": {
+        "operationId": "remove-package-reference-v0",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "Authorization",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RemovalInputBody"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RemovalPreview"
+                }
+              }
+            },
+            "description": "OK",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "default": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorModel"
+                }
+              }
+            },
+            "description": "Error"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Preview or apply removal of one exact package reference",
+        "tags": [
+          "admin"
+        ]
+      }
+    },
+    "/v0/admin/sweep-findings": {
+      "get": {
+        "operationId": "list-sweep-findings-v0",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "Authorization",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "explode": false,
+            "in": "query",
+            "name": "after",
+            "schema": {
+              "format": "int64",
+              "minimum": 0,
+              "type": "integer"
+            }
+          },
+          {
+            "explode": false,
+            "in": "query",
+            "name": "limit",
+            "schema": {
+              "default": 100,
+              "format": "int64",
+              "maximum": 200,
+              "minimum": 1,
+              "type": "integer"
+            }
+          },
+          {
+            "description": "Include reviewed findings.",
+            "explode": false,
+            "in": "query",
+            "name": "all",
+            "schema": {
+              "description": "Include reviewed findings.",
+              "type": "boolean"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FindingsPage"
+                }
+              }
+            },
+            "description": "OK",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "default": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorModel"
+                }
+              }
+            },
+            "description": "Error"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "List open sweep findings",
+        "tags": [
+          "admin"
+        ]
+      },
+      "post": {
+        "operationId": "observe-sweep-findings-v0",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "Authorization",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ObserveInputBody"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "No Content"
+          },
+          "default": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorModel"
+                }
+              }
+            },
+            "description": "Error"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Record findings from a sweep",
+        "tags": [
+          "admin"
+        ]
+      }
+    },
+    "/v0/admin/sweep-findings/{id}/review": {
+      "post": {
+        "operationId": "review-sweep-finding-v0",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "Authorization",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "format": "int64",
+              "minimum": 1,
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReviewInputBody"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "No Content"
+          },
+          "default": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorModel"
+                }
+              }
+            },
+            "description": "Error"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Record a decision on the reviewed evidence",
+        "tags": [
+          "admin"
         ]
       }
     },
@@ -2326,6 +3688,14 @@
         "operationId": "update-server-all-versions-status-v0",
         "parameters": [
           {
+            "in": "header",
+            "name": "X-Moderation-Reason",
+            "schema": {
+              "maxLength": 500,
+              "type": "string"
+            }
+          },
+          {
             "description": "Registry JWT token with publish or edit permissions",
             "in": "header",
             "name": "Authorization",
@@ -2525,6 +3895,14 @@
         "operationId": "edit-server-v0",
         "parameters": [
           {
+            "in": "header",
+            "name": "X-Moderation-Reason",
+            "schema": {
+              "maxLength": 500,
+              "type": "string"
+            }
+          },
+          {
             "description": "Registry JWT token with edit permissions",
             "in": "header",
             "name": "Authorization",
@@ -2609,6 +3987,14 @@
         "description": "Update the status metadata of a specific version of an MCP server. Requires publish or edit permission for the server. This endpoint allows changing status and status message without requiring the full server configuration.",
         "operationId": "update-server-status-v0",
         "parameters": [
+          {
+            "in": "header",
+            "name": "X-Moderation-Reason",
+            "schema": {
+              "maxLength": 500,
+              "type": "string"
+            }
+          },
           {
             "description": "Registry JWT token with publish or edit permissions",
             "in": "header",
