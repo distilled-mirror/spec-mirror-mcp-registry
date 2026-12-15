@@ -86,6 +86,31 @@
         ],
         "type": "object"
       },
+      "AutomationPolicy": {
+        "additionalProperties": false,
+        "properties": {
+          "changedAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "revision": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "rules": {
+            "additionalProperties": {
+              "type": "boolean"
+            },
+            "type": "object"
+          }
+        },
+        "required": [
+          "revision",
+          "rules",
+          "changedAt"
+        ],
+        "type": "object"
+      },
       "DismissalPreview": {
         "additionalProperties": false,
         "properties": {
@@ -922,6 +947,42 @@
         ],
         "type": "object"
       },
+      "RuleInputBody": {
+        "additionalProperties": false,
+        "properties": {
+          "enabled": {
+            "type": "boolean"
+          },
+          "reason": {
+            "maxLength": 500,
+            "minLength": 1,
+            "type": "string"
+          },
+          "revision": {
+            "format": "int64",
+            "minimum": 1,
+            "type": "integer"
+          },
+          "rule": {
+            "enum": [
+              "pause",
+              "malware",
+              "broken",
+              "remove",
+              "dismiss",
+              "publish"
+            ],
+            "type": "string"
+          }
+        },
+        "required": [
+          "revision",
+          "rule",
+          "enabled",
+          "reason"
+        ],
+        "type": "object"
+      },
       "ServerJSON": {
         "additionalProperties": false,
         "properties": {
@@ -1181,6 +1242,38 @@
         ],
         "type": "object"
       },
+      "SweepPolicy": {
+        "additionalProperties": false,
+        "properties": {
+          "manual": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "maxEdits": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "maxHolds": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "trustedHosts": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "maxHolds",
+          "maxEdits",
+          "trustedHosts",
+          "manual"
+        ],
+        "type": "object"
+      },
       "SweepPreview": {
         "additionalProperties": false,
         "properties": {
@@ -1218,6 +1311,10 @@
             },
             "type": "array"
           },
+          "policyRevision": {
+            "format": "int64",
+            "type": "integer"
+          },
           "previousAt": {
             "format": "date-time",
             "type": "string"
@@ -1225,6 +1322,9 @@
           "reported": {
             "format": "int64",
             "type": "integer"
+          },
+          "verification": {
+            "$ref": "#/components/schemas/SweepVerification"
           },
           "versions": {
             "format": "int64",
@@ -1241,6 +1341,88 @@
           "paused",
           "counts",
           "decisions"
+        ],
+        "type": "object"
+      },
+      "SweepVerification": {
+        "additionalProperties": false,
+        "properties": {
+          "additionalAffectedVersions": {
+            "items": {
+              "items": {
+                "type": "string"
+              },
+              "maxItems": 2,
+              "minItems": 2,
+              "type": [
+                "array",
+                "null"
+              ]
+            },
+            "type": "array"
+          },
+          "applied": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "controls": {
+            "$ref": "#/components/schemas/AutomationPolicy"
+          },
+          "counts": {
+            "additionalProperties": {
+              "format": "int64",
+              "type": "integer"
+            },
+            "type": "object"
+          },
+          "decisions": {
+            "items": {
+              "$ref": "#/components/schemas/VerifiedDecision"
+            },
+            "type": "array"
+          },
+          "needsAttention": {
+            "type": "boolean"
+          },
+          "newOpenIds": {
+            "items": {
+              "format": "int64",
+              "type": "integer"
+            },
+            "type": "array"
+          },
+          "observedAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "paused": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "policy": {
+            "$ref": "#/components/schemas/SweepPolicy"
+          },
+          "previewOnly": {
+            "type": "boolean"
+          },
+          "runId": {
+            "format": "int64",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "applied",
+          "previewOnly",
+          "observedAt",
+          "policy",
+          "paused",
+          "counts",
+          "decisions",
+          "additionalAffectedVersions",
+          "newOpenIds",
+          "needsAttention"
         ],
         "type": "object"
       },
@@ -1298,6 +1480,26 @@
         },
         "required": [
           "type"
+        ],
+        "type": "object"
+      },
+      "UndoInputBody": {
+        "additionalProperties": false,
+        "properties": {
+          "actionId": {
+            "format": "int64",
+            "minimum": 1,
+            "type": "integer"
+          },
+          "reason": {
+            "maxLength": 500,
+            "minLength": 1,
+            "type": "string"
+          }
+        },
+        "required": [
+          "actionId",
+          "reason"
         ],
         "type": "object"
       },
@@ -1399,6 +1601,84 @@
         ],
         "type": "object"
       },
+      "VerifiedDecision": {
+        "additionalProperties": false,
+        "properties": {
+          "actionId": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "affectedListings": {
+            "items": {
+              "items": {
+                "type": "string"
+              },
+              "maxItems": 2,
+              "minItems": 2,
+              "type": [
+                "array",
+                "null"
+              ]
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          },
+          "deferred": {
+            "type": "string"
+          },
+          "hostedStatus": {
+            "items": {
+              "format": "int64",
+              "type": "integer"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          },
+          "id": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "listingUpdatedAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "reason": {
+            "type": "string"
+          },
+          "recommendation": {
+            "type": "string"
+          },
+          "removalRevision": {
+            "type": "string"
+          },
+          "revision": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "rule": {
+            "type": "string"
+          },
+          "server": {
+            "type": "string"
+          },
+          "version": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "revision",
+          "server",
+          "version",
+          "recommendation",
+          "reason"
+        ],
+        "type": "object"
+      },
       "VersionBody": {
         "additionalProperties": false,
         "properties": {
@@ -1440,6 +1720,250 @@
   },
   "openapi": "3.1.0",
   "paths": {
+    "/v0.1/admin/automation-policy": {
+      "get": {
+        "operationId": "get-automation-policy-v0.1",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "Authorization",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AutomationPolicy"
+                }
+              }
+            },
+            "description": "OK",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "default": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorModel"
+                }
+              }
+            },
+            "description": "Error"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Read runtime moderation switches",
+        "tags": [
+          "admin"
+        ]
+      },
+      "post": {
+        "operationId": "set-automation-policy-v0.1",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "Authorization",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RuleInputBody"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AutomationPolicy"
+                }
+              }
+            },
+            "description": "OK",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "default": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorModel"
+                }
+              }
+            },
+            "description": "Error"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Change one moderation switch at the reviewed revision",
+        "tags": [
+          "admin"
+        ]
+      }
+    },
+    "/v0.1/admin/automation-runs": {
+      "get": {
+        "operationId": "automation-runs-v0.1",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "Authorization",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "explode": false,
+            "in": "query",
+            "name": "before",
+            "schema": {
+              "format": "int64",
+              "minimum": 1,
+              "type": "integer"
+            }
+          },
+          {
+            "explode": false,
+            "in": "query",
+            "name": "limit",
+            "schema": {
+              "default": 7,
+              "format": "int64",
+              "maximum": 30,
+              "minimum": 1,
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/SweepPreview"
+                  },
+                  "type": [
+                    "array",
+                    "null"
+                  ]
+                }
+              }
+            },
+            "description": "OK",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "default": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorModel"
+                }
+              }
+            },
+            "description": "Error"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Read signed decisions and applied action IDs",
+        "tags": [
+          "admin"
+        ]
+      }
+    },
+    "/v0.1/admin/automation-undo": {
+      "post": {
+        "operationId": "undo-automation-v0.1",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "Authorization",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UndoInputBody"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "No Content"
+          },
+          "default": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorModel"
+                }
+              }
+            },
+            "description": "Error"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Reverse one unchanged action and reopen the finding for manual review",
+        "tags": [
+          "admin"
+        ]
+      }
+    },
     "/v0.1/admin/moderation-history": {
       "get": {
         "operationId": "moderation-history-v0.1",
@@ -2988,6 +3512,250 @@
         "summary": "Get version information",
         "tags": [
           "version"
+        ]
+      }
+    },
+    "/v0/admin/automation-policy": {
+      "get": {
+        "operationId": "get-automation-policy-v0",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "Authorization",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AutomationPolicy"
+                }
+              }
+            },
+            "description": "OK",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "default": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorModel"
+                }
+              }
+            },
+            "description": "Error"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Read runtime moderation switches",
+        "tags": [
+          "admin"
+        ]
+      },
+      "post": {
+        "operationId": "set-automation-policy-v0",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "Authorization",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RuleInputBody"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AutomationPolicy"
+                }
+              }
+            },
+            "description": "OK",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "default": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorModel"
+                }
+              }
+            },
+            "description": "Error"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Change one moderation switch at the reviewed revision",
+        "tags": [
+          "admin"
+        ]
+      }
+    },
+    "/v0/admin/automation-runs": {
+      "get": {
+        "operationId": "automation-runs-v0",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "Authorization",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "explode": false,
+            "in": "query",
+            "name": "before",
+            "schema": {
+              "format": "int64",
+              "minimum": 1,
+              "type": "integer"
+            }
+          },
+          {
+            "explode": false,
+            "in": "query",
+            "name": "limit",
+            "schema": {
+              "default": 7,
+              "format": "int64",
+              "maximum": 30,
+              "minimum": 1,
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/SweepPreview"
+                  },
+                  "type": [
+                    "array",
+                    "null"
+                  ]
+                }
+              }
+            },
+            "description": "OK",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "default": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorModel"
+                }
+              }
+            },
+            "description": "Error"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Read signed decisions and applied action IDs",
+        "tags": [
+          "admin"
+        ]
+      }
+    },
+    "/v0/admin/automation-undo": {
+      "post": {
+        "operationId": "undo-automation-v0",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "Authorization",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UndoInputBody"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "No Content"
+          },
+          "default": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorModel"
+                }
+              }
+            },
+            "description": "Error"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Reverse one unchanged action and reopen the finding for manual review",
+        "tags": [
+          "admin"
         ]
       }
     },
