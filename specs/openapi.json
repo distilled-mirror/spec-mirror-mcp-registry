@@ -1191,6 +1191,9 @@
           "recommendation": {
             "type": "string"
           },
+          "requiresApproval": {
+            "type": "boolean"
+          },
           "revision": {
             "format": "int64",
             "type": "integer"
