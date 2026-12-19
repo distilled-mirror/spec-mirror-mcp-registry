@@ -111,6 +111,34 @@
         ],
         "type": "object"
       },
+      "BundleHealth": {
+        "additionalProperties": false,
+        "properties": {
+          "controls": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "missing": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "repositories": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "unknown": {
+            "format": "int64",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "repositories",
+          "missing",
+          "unknown",
+          "controls"
+        ],
+        "type": "object"
+      },
       "Counts": {
         "additionalProperties": false,
         "properties": {
@@ -196,6 +224,9 @@
             },
             "type": "object"
           },
+          "github": {
+            "$ref": "#/components/schemas/BundleHealth"
+          },
           "issues": {
             "items": {
               "$ref": "#/components/schemas/Observation"
@@ -217,6 +248,12 @@
               "array",
               "null"
             ]
+          },
+          "verifiedOptions": {
+            "additionalProperties": {
+              "type": "boolean"
+            },
+            "type": "object"
           }
         },
         "required": [
@@ -228,6 +265,16 @@
       "CoverageCheck": {
         "additionalProperties": false,
         "properties": {
+          "bundleIssues": {
+            "items": {
+              "format": "int64",
+              "type": "integer"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          },
           "hostedProtocols": {
             "items": {
               "type": "string"
@@ -246,6 +293,16 @@
           },
           "recommendation": {
             "type": "string"
+          },
+          "verifiedPackages": {
+            "items": {
+              "format": "int64",
+              "type": "integer"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
           }
         },
         "required": [
@@ -486,6 +543,22 @@
         "required": [
           "entries",
           "versionsTakenDown"
+        ],
+        "type": "object"
+      },
+      "HostedResult": {
+        "additionalProperties": false,
+        "properties": {
+          "protocol": {
+            "type": "string"
+          },
+          "status": {
+            "format": "int64",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "status"
         ],
         "type": "object"
       },
@@ -765,6 +838,9 @@
         "additionalProperties": false,
         "properties": {
           "actual": {
+            "type": "string"
+          },
+          "bundleEvidence": {
             "type": "string"
           },
           "expected": {
@@ -1442,15 +1518,6 @@
       "SweepPolicy": {
         "additionalProperties": false,
         "properties": {
-          "handshakeURLs": {
-            "items": {
-              "type": "string"
-            },
-            "type": [
-              "array",
-              "null"
-            ]
-          },
           "manual": {
             "items": {
               "type": "string"
@@ -1464,18 +1531,11 @@
           "maxHolds": {
             "format": "int64",
             "type": "integer"
-          },
-          "trustedHosts": {
-            "items": {
-              "type": "string"
-            },
-            "type": "array"
           }
         },
         "required": [
           "maxHolds",
           "maxEdits",
-          "trustedHosts",
           "manual"
         ],
         "type": "object"
@@ -1505,6 +1565,12 @@
           "existenceUnknown": {
             "format": "int64",
             "type": "integer"
+          },
+          "hosted": {
+            "additionalProperties": {
+              "$ref": "#/components/schemas/HostedResult"
+            },
+            "type": "object"
           },
           "observedAt": {
             "format": "date-time",
