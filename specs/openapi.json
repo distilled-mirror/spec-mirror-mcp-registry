@@ -1,6 +1,81 @@
 {
   "components": {
     "schemas": {
+      "ApprovalAction": {
+        "additionalProperties": false,
+        "properties": {
+          "decision": {
+            "$ref": "#/components/schemas/VerifiedDecision"
+          },
+          "finding": {
+            "$ref": "#/components/schemas/SweepDecision"
+          }
+        },
+        "required": [
+          "finding",
+          "decision"
+        ],
+        "type": "object"
+      },
+      "ApprovalInputBody": {
+        "additionalProperties": false,
+        "properties": {
+          "findingIds": {
+            "items": {
+              "format": "int64",
+              "type": "integer"
+            },
+            "maxItems": 100,
+            "minItems": 1,
+            "type": [
+              "array",
+              "null"
+            ],
+            "uniqueItems": true
+          },
+          "reason": {
+            "maxLength": 500,
+            "type": "string"
+          },
+          "revision": {
+            "pattern": "^[0-9]{10}[.][0-9a-f]{64}$",
+            "type": "string"
+          },
+          "runId": {
+            "format": "int64",
+            "minimum": 1,
+            "type": "integer"
+          }
+        },
+        "required": [
+          "runId",
+          "findingIds"
+        ],
+        "type": "object"
+      },
+      "ApprovalResult": {
+        "additionalProperties": false,
+        "properties": {
+          "expiresAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "previewOnly": {
+            "type": "boolean"
+          },
+          "revision": {
+            "type": "string"
+          },
+          "selection": {
+            "$ref": "#/components/schemas/SweepApproval"
+          }
+        },
+        "required": [
+          "previewOnly",
+          "selection"
+        ],
+        "type": "object"
+      },
       "Argument": {
         "additionalProperties": false,
         "properties": {
@@ -448,6 +523,9 @@
           },
           "version": {
             "type": "string"
+          },
+          "website_revision": {
+            "type": "string"
           }
         },
         "required": [
@@ -872,6 +950,9 @@
             "type": "string"
           },
           "version": {
+            "type": "string"
+          },
+          "websiteCheck": {
             "type": "string"
           }
         },
@@ -1439,6 +1520,44 @@
           "domain",
           "timestamp",
           "signed_timestamp"
+        ],
+        "type": "object"
+      },
+      "SweepApproval": {
+        "additionalProperties": false,
+        "properties": {
+          "actions": {
+            "items": {
+              "$ref": "#/components/schemas/ApprovalAction"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          },
+          "observedAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "policyRevision": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "runId": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "validUntil": {
+            "format": "date-time",
+            "type": "string"
+          }
+        },
+        "required": [
+          "validUntil",
+          "runId",
+          "policyRevision",
+          "observedAt",
+          "actions"
         ],
         "type": "object"
       },
@@ -2033,6 +2152,69 @@
   },
   "openapi": "3.1.0",
   "paths": {
+    "/v0.1/admin/automation-approval": {
+      "post": {
+        "operationId": "approve-sweep-actions-v0.1",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "Authorization",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ApprovalInputBody"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApprovalResult"
+                }
+              }
+            },
+            "description": "OK",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "default": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorModel"
+                }
+              }
+            },
+            "description": "Error"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Preview selected verified findings or apply the reviewed revision once",
+        "tags": [
+          "admin"
+        ]
+      }
+    },
     "/v0.1/admin/automation-policy": {
       "get": {
         "operationId": "get-automation-policy-v0.1",
@@ -3825,6 +4007,69 @@
         "summary": "Get version information",
         "tags": [
           "version"
+        ]
+      }
+    },
+    "/v0/admin/automation-approval": {
+      "post": {
+        "operationId": "approve-sweep-actions-v0",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "Authorization",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ApprovalInputBody"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApprovalResult"
+                }
+              }
+            },
+            "description": "OK",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "default": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorModel"
+                }
+              }
+            },
+            "description": "Error"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Preview selected verified findings or apply the reviewed revision once",
+        "tags": [
+          "admin"
         ]
       }
     },
