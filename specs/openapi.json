@@ -971,6 +971,9 @@
           "imageControl": {
             "type": "string"
           },
+          "imageControlDigest": {
+            "type": "string"
+          },
           "onlyOption": {
             "type": "boolean"
           },
