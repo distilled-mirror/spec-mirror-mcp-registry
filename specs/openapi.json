@@ -214,6 +214,50 @@
         ],
         "type": "object"
       },
+      "CLIArchive": {
+        "additionalProperties": false,
+        "properties": {
+          "sha256": {
+            "type": "string"
+          },
+          "size": {
+            "format": "int64",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "size",
+          "sha256"
+        ],
+        "type": "object"
+      },
+      "CLIProof": {
+        "additionalProperties": false,
+        "properties": {
+          "archives": {
+            "additionalProperties": {
+              "$ref": "#/components/schemas/CLIArchive"
+            },
+            "type": "object"
+          },
+          "executable": {
+            "type": "string"
+          },
+          "repository": {
+            "type": "string"
+          },
+          "tag": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "repository",
+          "tag",
+          "executable",
+          "archives"
+        ],
+        "type": "object"
+      },
       "Counts": {
         "additionalProperties": false,
         "properties": {
@@ -302,6 +346,9 @@
           "github": {
             "$ref": "#/components/schemas/BundleHealth"
           },
+          "imagesRechecked": {
+            "type": "boolean"
+          },
           "issues": {
             "items": {
               "$ref": "#/components/schemas/Observation"
@@ -340,6 +387,10 @@
       "CoverageCheck": {
         "additionalProperties": false,
         "properties": {
+          "actionId": {
+            "format": "int64",
+            "type": "integer"
+          },
           "bundleIssues": {
             "items": {
               "format": "int64",
@@ -349,6 +400,9 @@
               "array",
               "null"
             ]
+          },
+          "deferred": {
+            "type": "string"
           },
           "hostedProtocols": {
             "items": {
@@ -377,6 +431,9 @@
             "type": "string"
           },
           "recommendation": {
+            "type": "string"
+          },
+          "rule": {
             "type": "string"
           },
           "verifiedPackages": {
@@ -451,6 +508,381 @@
           "revision",
           "evidence",
           "reason"
+        ],
+        "type": "object"
+      },
+      "EndpointDashboard": {
+        "additionalProperties": false,
+        "properties": {
+          "incidents": {
+            "additionalProperties": {
+              "items": {
+                "$ref": "#/components/schemas/EndpointWatch"
+              },
+              "type": [
+                "array",
+                "null"
+              ]
+            },
+            "type": "object"
+          },
+          "omitted": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "previewOnly": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "omitted",
+          "previewOnly",
+          "incidents"
+        ],
+        "type": "object"
+      },
+      "EndpointHold": {
+        "additionalProperties": false,
+        "properties": {
+          "actionId": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "revision": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "server": {
+            "type": "string"
+          },
+          "updatedAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "version": {
+            "type": "string"
+          },
+          "watchId": {
+            "format": "int64",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "watchId",
+          "revision",
+          "server",
+          "version",
+          "updatedAt"
+        ],
+        "type": "object"
+      },
+      "EndpointMatch": {
+        "additionalProperties": false,
+        "properties": {
+          "exact": {
+            "type": "boolean"
+          },
+          "held": {
+            "type": "boolean"
+          },
+          "lastAction": {
+            "type": "string"
+          },
+          "packages": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "recommendation": {
+            "type": "string"
+          },
+          "remotes": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "server": {
+            "type": "string"
+          },
+          "source": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string"
+          },
+          "updatedAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "verifiedAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "version": {
+            "type": "string"
+          },
+          "website": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "server",
+          "version",
+          "updatedAt",
+          "status",
+          "held",
+          "exact",
+          "source",
+          "remotes",
+          "packages",
+          "website",
+          "recommendation"
+        ],
+        "type": "object"
+      },
+      "EndpointModePreview": {
+        "additionalProperties": false,
+        "properties": {
+          "applied": {
+            "type": "boolean"
+          },
+          "enforce": {
+            "type": "boolean"
+          },
+          "incident": {
+            "type": "string"
+          },
+          "revision": {
+            "type": "string"
+          },
+          "watch": {
+            "$ref": "#/components/schemas/EndpointWatch"
+          }
+        },
+        "required": [
+          "watch",
+          "incident",
+          "enforce",
+          "applied",
+          "revision"
+        ],
+        "type": "object"
+      },
+      "EndpointModeRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "enforce": {
+            "type": "boolean"
+          },
+          "reason": {
+            "maxLength": 500,
+            "minLength": 1,
+            "type": "string"
+          },
+          "revision": {
+            "pattern": "^[0-9a-f]{64}$",
+            "type": "string"
+          },
+          "watchId": {
+            "format": "int64",
+            "minimum": 1,
+            "type": "integer"
+          }
+        },
+        "required": [
+          "watchId",
+          "enforce",
+          "reason"
+        ],
+        "type": "object"
+      },
+      "EndpointPreview": {
+        "additionalProperties": false,
+        "properties": {
+          "fingerprint": {
+            "type": "string"
+          },
+          "host": {
+            "type": "string"
+          },
+          "matches": {
+            "items": {
+              "$ref": "#/components/schemas/EndpointMatch"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          },
+          "previewOnly": {
+            "type": "boolean"
+          },
+          "revision": {
+            "type": "string"
+          },
+          "total": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "watchId": {
+            "format": "int64",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "previewOnly",
+          "host",
+          "fingerprint",
+          "matches",
+          "total"
+        ],
+        "type": "object"
+      },
+      "EndpointRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "days": {
+            "format": "int64",
+            "maximum": 365,
+            "minimum": 1,
+            "type": "integer"
+          },
+          "incident": {
+            "format": "int64",
+            "minimum": 1,
+            "type": "integer"
+          },
+          "reason": {
+            "maxLength": 500,
+            "minLength": 1,
+            "type": "string"
+          },
+          "remoteIndex": {
+            "format": "int64",
+            "minimum": 0,
+            "type": "integer"
+          },
+          "revision": {
+            "pattern": "^[0-9a-f]{64}$",
+            "type": "string"
+          },
+          "server": {
+            "maxLength": 512,
+            "minLength": 1,
+            "type": "string"
+          },
+          "version": {
+            "maxLength": 256,
+            "minLength": 1,
+            "type": "string"
+          }
+        },
+        "required": [
+          "server",
+          "version",
+          "remoteIndex",
+          "incident",
+          "days",
+          "reason"
+        ],
+        "type": "object"
+      },
+      "EndpointSummary": {
+        "additionalProperties": false,
+        "properties": {
+          "candidates": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "holds": {
+            "items": {
+              "$ref": "#/components/schemas/EndpointHold"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          },
+          "newExact": {
+            "additionalProperties": {
+              "format": "int64",
+              "type": "integer"
+            },
+            "type": "object"
+          },
+          "omitted": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "rechecked": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "scanned": {
+            "format": "int64",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "scanned",
+          "candidates",
+          "omitted",
+          "rechecked"
+        ],
+        "type": "object"
+      },
+      "EndpointWatch": {
+        "additionalProperties": false,
+        "properties": {
+          "enforcing": {
+            "type": "boolean"
+          },
+          "expiresAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "fingerprint": {
+            "type": "string"
+          },
+          "host": {
+            "type": "string"
+          },
+          "id": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "matches": {
+            "items": {
+              "$ref": "#/components/schemas/EndpointMatch"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          },
+          "modeRevision": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "reason": {
+            "type": "string"
+          },
+          "reviewer": {
+            "type": "string"
+          },
+          "total": {
+            "format": "int64",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "enforcing",
+          "modeRevision",
+          "id",
+          "host",
+          "fingerprint",
+          "reviewer",
+          "reason",
+          "expiresAt",
+          "total"
         ],
         "type": "object"
       },
@@ -992,6 +1424,9 @@
           "server": {
             "type": "string"
           },
+          "setup": {
+            "$ref": "#/components/schemas/SetupEvidence"
+          },
           "updatedAt": {
             "format": "date-time",
             "type": "string"
@@ -1181,6 +1616,27 @@
         ],
         "type": "object"
       },
+      "PublicationResult": {
+        "additionalProperties": false,
+        "properties": {
+          "_meta": {
+            "$ref": "#/components/schemas/ResponseMeta",
+            "description": "Registry-managed metadata"
+          },
+          "server": {
+            "$ref": "#/components/schemas/ServerJSON",
+            "description": "Server configuration and metadata"
+          },
+          "validation": {
+            "$ref": "#/components/schemas/ValidationResult"
+          }
+        },
+        "required": [
+          "server",
+          "_meta"
+        ],
+        "type": "object"
+      },
       "RegistryExtensions": {
         "additionalProperties": false,
         "properties": {
@@ -1307,6 +1763,120 @@
         },
         "type": "object"
       },
+      "RepositoryCheck": {
+        "additionalProperties": false,
+        "properties": {
+          "alternative": {
+            "type": "string"
+          },
+          "canonical": {
+            "type": "string"
+          },
+          "change": {
+            "type": "string"
+          },
+          "confirmed": {
+            "type": "boolean"
+          },
+          "corroborated": {
+            "type": "boolean"
+          },
+          "identifier": {
+            "type": "string"
+          },
+          "identity": {
+            "type": "string"
+          },
+          "kind": {
+            "type": "string"
+          },
+          "manifestStatus": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "option": {
+            "type": "string"
+          },
+          "owner": {
+            "type": "string"
+          },
+          "recommendation": {
+            "type": "string"
+          },
+          "repositoryStatus": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "server": {
+            "type": "string"
+          },
+          "state": {
+            "type": "string"
+          },
+          "updatedAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "version": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "server",
+          "version",
+          "updatedAt",
+          "kind",
+          "identifier",
+          "state"
+        ],
+        "type": "object"
+      },
+      "RepositoryReport": {
+        "additionalProperties": false,
+        "properties": {
+          "changes": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "checks": {
+            "items": {
+              "$ref": "#/components/schemas/RepositoryCheck"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          },
+          "complete": {
+            "type": "boolean"
+          },
+          "imageInconclusive": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "omitted": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "sourceChecked": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "sourceTotal": {
+            "format": "int64",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "complete",
+          "changes",
+          "omitted",
+          "sourceTotal",
+          "sourceChecked",
+          "imageInconclusive"
+        ],
+        "type": "object"
+      },
       "ResponseMeta": {
         "additionalProperties": false,
         "properties": {
@@ -1345,6 +1915,26 @@
         ],
         "type": "object"
       },
+      "RevokeInputBody": {
+        "additionalProperties": false,
+        "properties": {
+          "reason": {
+            "maxLength": 500,
+            "minLength": 1,
+            "type": "string"
+          },
+          "watchId": {
+            "format": "int64",
+            "minimum": 1,
+            "type": "integer"
+          }
+        },
+        "required": [
+          "watchId",
+          "reason"
+        ],
+        "type": "object"
+      },
       "RuleInputBody": {
         "additionalProperties": false,
         "properties": {
@@ -1368,7 +1958,9 @@
               "broken",
               "remove",
               "dismiss",
-              "publish"
+              "publish",
+              "image-hold",
+              "image-remove"
             ],
             "type": "string"
           }
@@ -1538,6 +2130,34 @@
         ],
         "type": "object"
       },
+      "SetupEvidence": {
+        "additionalProperties": false,
+        "properties": {
+          "cli": {
+            "$ref": "#/components/schemas/CLIProof"
+          },
+          "historical": {
+            "type": "boolean"
+          },
+          "page": {
+            "type": "string"
+          },
+          "readme": {
+            "type": "string"
+          },
+          "release": {
+            "type": "string"
+          },
+          "source": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "source",
+          "page"
+        ],
+        "type": "object"
+      },
       "SignatureTokenExchangeInput": {
         "additionalProperties": false,
         "properties": {
@@ -1549,7 +2169,7 @@
             "type": "string"
           },
           "signed_timestamp": {
-            "description": "Hex-encoded signature of timestamp",
+            "description": "Domain proof (v2: and hex signature) or legacy hex timestamp signature",
             "examples": [
               "abcdef1234567890"
             ],
@@ -1631,6 +2251,10 @@
             "type": "boolean"
           },
           "revision": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "setupIssue": {
             "format": "int64",
             "type": "integer"
           }
@@ -1737,6 +2361,9 @@
             },
             "type": "array"
           },
+          "endpoints": {
+            "$ref": "#/components/schemas/EndpointSummary"
+          },
           "existenceUnknown": {
             "format": "int64",
             "type": "integer"
@@ -1773,6 +2400,12 @@
             "format": "int64",
             "type": "integer"
           },
+          "repositories": {
+            "$ref": "#/components/schemas/RepositoryReport"
+          },
+          "safety": {
+            "$ref": "#/components/schemas/SweepSafety"
+          },
           "verification": {
             "$ref": "#/components/schemas/SweepVerification"
           },
@@ -1792,6 +2425,38 @@
           "counts",
           "decisions"
         ],
+        "type": "object"
+      },
+      "SweepSafety": {
+        "additionalProperties": false,
+        "properties": {
+          "blocked": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "type": "object"
+          },
+          "checked": {
+            "items": {
+              "format": "int64",
+              "type": "integer"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          },
+          "recovered": {
+            "items": {
+              "format": "int64",
+              "type": "integer"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          }
+        },
         "type": "object"
       },
       "SweepVerification": {
@@ -2042,6 +2707,9 @@
           "reference": {
             "type": "string"
           },
+          "required": {
+            "type": "boolean"
+          },
           "severity": {
             "type": "string"
           },
@@ -2069,6 +2737,9 @@
               "array",
               "null"
             ]
+          },
+          "online": {
+            "type": "boolean"
           },
           "valid": {
             "type": "boolean"
@@ -2510,6 +3181,234 @@
           }
         ],
         "summary": "Reverse one unchanged action and reopen the finding for manual review",
+        "tags": [
+          "admin"
+        ]
+      }
+    },
+    "/v0.1/admin/endpoint-incidents": {
+      "get": {
+        "operationId": "endpoint-incidents-v0.1",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "Authorization",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EndpointDashboard"
+                }
+              }
+            },
+            "description": "OK",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "default": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorModel"
+                }
+              }
+            },
+            "description": "Error"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Read current preview matches grouped by incident",
+        "tags": [
+          "admin"
+        ]
+      }
+    },
+    "/v0.1/admin/endpoint-mode": {
+      "post": {
+        "operationId": "endpoint-mode-v0.1",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "Authorization",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/EndpointModeRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EndpointModePreview"
+                }
+              }
+            },
+            "description": "OK",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "default": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorModel"
+                }
+              }
+            },
+            "description": "Error"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Review or apply exact endpoint enforcement for one watch",
+        "tags": [
+          "admin"
+        ]
+      }
+    },
+    "/v0.1/admin/endpoint-preview": {
+      "post": {
+        "operationId": "endpoint-preview-v0.1",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "Authorization",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/EndpointRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EndpointPreview"
+                }
+              }
+            },
+            "description": "OK",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "default": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorModel"
+                }
+              }
+            },
+            "description": "Error"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Preview exact reuse or register a reviewed watch",
+        "tags": [
+          "admin"
+        ]
+      }
+    },
+    "/v0.1/admin/endpoint-revoke": {
+      "post": {
+        "operationId": "endpoint-revoke-v0.1",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "Authorization",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RevokeInputBody"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "No Content"
+          },
+          "default": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorModel"
+                }
+              }
+            },
+            "description": "Error"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Retire an endpoint watch",
         "tags": [
           "admin"
         ]
@@ -3458,7 +4357,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/ServerResponse"
+                  "$ref": "#/components/schemas/PublicationResult"
                 }
               }
             },
@@ -3996,6 +4895,25 @@
       "post": {
         "description": "Validate a server.json file without publishing it to the registry",
         "operationId": "validate-server-v0.1",
+        "parameters": [
+          {
+            "description": "Run publisher checks without publishing. Requires publish permission.",
+            "explode": false,
+            "in": "query",
+            "name": "online",
+            "schema": {
+              "description": "Run publisher checks without publishing. Requires publish permission.",
+              "type": "boolean"
+            }
+          },
+          {
+            "in": "header",
+            "name": "Authorization",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
         "requestBody": {
           "content": {
             "application/json": {
@@ -4368,6 +5286,234 @@
           }
         ],
         "summary": "Reverse one unchanged action and reopen the finding for manual review",
+        "tags": [
+          "admin"
+        ]
+      }
+    },
+    "/v0/admin/endpoint-incidents": {
+      "get": {
+        "operationId": "endpoint-incidents-v0",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "Authorization",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EndpointDashboard"
+                }
+              }
+            },
+            "description": "OK",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "default": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorModel"
+                }
+              }
+            },
+            "description": "Error"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Read current preview matches grouped by incident",
+        "tags": [
+          "admin"
+        ]
+      }
+    },
+    "/v0/admin/endpoint-mode": {
+      "post": {
+        "operationId": "endpoint-mode-v0",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "Authorization",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/EndpointModeRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EndpointModePreview"
+                }
+              }
+            },
+            "description": "OK",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "default": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorModel"
+                }
+              }
+            },
+            "description": "Error"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Review or apply exact endpoint enforcement for one watch",
+        "tags": [
+          "admin"
+        ]
+      }
+    },
+    "/v0/admin/endpoint-preview": {
+      "post": {
+        "operationId": "endpoint-preview-v0",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "Authorization",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/EndpointRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EndpointPreview"
+                }
+              }
+            },
+            "description": "OK",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "default": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorModel"
+                }
+              }
+            },
+            "description": "Error"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Preview exact reuse or register a reviewed watch",
+        "tags": [
+          "admin"
+        ]
+      }
+    },
+    "/v0/admin/endpoint-revoke": {
+      "post": {
+        "operationId": "endpoint-revoke-v0",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "Authorization",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RevokeInputBody"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "No Content"
+          },
+          "default": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorModel"
+                }
+              }
+            },
+            "description": "Error"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Retire an endpoint watch",
         "tags": [
           "admin"
         ]
@@ -5316,7 +6462,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/ServerResponse"
+                  "$ref": "#/components/schemas/PublicationResult"
                 }
               }
             },
@@ -5854,6 +7000,25 @@
       "post": {
         "description": "Validate a server.json file without publishing it to the registry",
         "operationId": "validate-server-v0",
+        "parameters": [
+          {
+            "description": "Run publisher checks without publishing. Requires publish permission.",
+            "explode": false,
+            "in": "query",
+            "name": "online",
+            "schema": {
+              "description": "Run publisher checks without publishing. Requires publish permission.",
+              "type": "boolean"
+            }
+          },
+          {
+            "in": "header",
+            "name": "Authorization",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
         "requestBody": {
           "content": {
             "application/json": {
