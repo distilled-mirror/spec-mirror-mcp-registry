@@ -2378,6 +2378,9 @@
             "format": "date-time",
             "type": "string"
           },
+          "osvOnly": {
+            "type": "boolean"
+          },
           "packages": {
             "format": "int64",
             "type": "integer"
@@ -4580,7 +4583,7 @@
     },
     "/v0.1/servers/{serverName}/versions": {
       "get": {
-        "description": "Get all available versions for a specific MCP server",
+        "description": "List versions newest first. Follow metadata.nextCursor with the same include_deleted setting to retrieve additional pages.",
         "operationId": "get-server-versions-v0.1",
         "parameters": [
           {
@@ -4594,6 +4597,30 @@
                 "com.example%2Fmy-server"
               ],
               "type": "string"
+            }
+          },
+          {
+            "description": "Pagination cursor from metadata.nextCursor",
+            "explode": false,
+            "in": "query",
+            "name": "cursor",
+            "schema": {
+              "description": "Pagination cursor from metadata.nextCursor",
+              "maxLength": 544,
+              "type": "string"
+            }
+          },
+          {
+            "description": "Number of versions per page (default 100). Specify a limit when paging through deleted versions.",
+            "explode": false,
+            "in": "query",
+            "name": "limit",
+            "schema": {
+              "description": "Number of versions per page (default 100). Specify a limit when paging through deleted versions.",
+              "format": "int64",
+              "maximum": 100,
+              "minimum": 1,
+              "type": "integer"
             }
           },
           {
@@ -4630,7 +4657,7 @@
             "description": "Error"
           }
         },
-        "summary": "Get all versions of an MCP server",
+        "summary": "List versions of an MCP server",
         "tags": [
           "servers"
         ]
@@ -6685,7 +6712,7 @@
     },
     "/v0/servers/{serverName}/versions": {
       "get": {
-        "description": "Get all available versions for a specific MCP server",
+        "description": "List versions newest first. Follow metadata.nextCursor with the same include_deleted setting to retrieve additional pages.",
         "operationId": "get-server-versions-v0",
         "parameters": [
           {
@@ -6699,6 +6726,30 @@
                 "com.example%2Fmy-server"
               ],
               "type": "string"
+            }
+          },
+          {
+            "description": "Pagination cursor from metadata.nextCursor",
+            "explode": false,
+            "in": "query",
+            "name": "cursor",
+            "schema": {
+              "description": "Pagination cursor from metadata.nextCursor",
+              "maxLength": 544,
+              "type": "string"
+            }
+          },
+          {
+            "description": "Number of versions per page (default 100). Specify a limit when paging through deleted versions.",
+            "explode": false,
+            "in": "query",
+            "name": "limit",
+            "schema": {
+              "description": "Number of versions per page (default 100). Specify a limit when paging through deleted versions.",
+              "format": "int64",
+              "maximum": 100,
+              "minimum": 1,
+              "type": "integer"
             }
           },
           {
@@ -6735,7 +6786,7 @@
             "description": "Error"
           }
         },
-        "summary": "Get all versions of an MCP server",
+        "summary": "List versions of an MCP server",
         "tags": [
           "servers"
         ]
