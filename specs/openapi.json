@@ -1372,6 +1372,50 @@
         ],
         "type": "object"
       },
+      "OAuthEvidence": {
+        "additionalProperties": false,
+        "properties": {
+          "authenticated": {
+            "type": "boolean"
+          },
+          "continuity": {
+            "type": "boolean"
+          },
+          "discovery": {
+            "type": "string"
+          },
+          "publisher": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "discovery",
+          "publisher",
+          "continuity",
+          "authenticated"
+        ],
+        "type": "object"
+      },
+      "OAuthPreview": {
+        "additionalProperties": false,
+        "properties": {
+          "evidence": {
+            "$ref": "#/components/schemas/OAuthEvidence"
+          },
+          "listingKey": {
+            "type": "string"
+          },
+          "repeated": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "listingKey",
+          "evidence",
+          "repeated"
+        ],
+        "type": "object"
+      },
       "OIDCTokenExchangeInputBody": {
         "additionalProperties": false,
         "properties": {
@@ -2237,6 +2281,9 @@
           "id": {
             "format": "int64",
             "type": "integer"
+          },
+          "oauthPreview": {
+            "$ref": "#/components/schemas/OAuthPreview"
           },
           "observed": {
             "type": "boolean"
