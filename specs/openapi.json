@@ -1316,6 +1316,61 @@
         ],
         "type": "object"
       },
+      "MigrationPreview": {
+        "additionalProperties": false,
+        "properties": {
+          "latest": {
+            "$ref": "#/components/schemas/MigrationVersion"
+          },
+          "recommendation": {
+            "type": "string"
+          },
+          "replacement": {
+            "type": "string"
+          },
+          "server": {
+            "type": "string"
+          },
+          "statusMessage": {
+            "type": "string"
+          },
+          "versions": {
+            "items": {
+              "$ref": "#/components/schemas/MigrationVersion"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "server",
+          "versions",
+          "replacement",
+          "latest",
+          "recommendation",
+          "statusMessage"
+        ],
+        "type": "object"
+      },
+      "MigrationVersion": {
+        "additionalProperties": false,
+        "properties": {
+          "updatedAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "version": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "version",
+          "updatedAt"
+        ],
+        "type": "object"
+      },
       "ModerationEntry": {
         "additionalProperties": false,
         "properties": {
@@ -1681,6 +1736,35 @@
         ],
         "type": "object"
       },
+      "PublisherNotice": {
+        "additionalProperties": false,
+        "properties": {
+          "message": {
+            "type": "string"
+          },
+          "reason": {
+            "type": "string"
+          },
+          "server": {
+            "type": "string"
+          },
+          "updatedAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "version": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "server",
+          "version",
+          "updatedAt",
+          "reason",
+          "message"
+        ],
+        "type": "object"
+      },
       "RegistryExtensions": {
         "additionalProperties": false,
         "properties": {
@@ -1875,6 +1959,49 @@
         ],
         "type": "object"
       },
+      "RepositoryFollowUp": {
+        "additionalProperties": false,
+        "properties": {
+          "escalations": {
+            "items": {
+              "$ref": "#/components/schemas/RepositoryRisk"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          },
+          "migrations": {
+            "items": {
+              "$ref": "#/components/schemas/MigrationPreview"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          },
+          "notices": {
+            "items": {
+              "$ref": "#/components/schemas/PublisherNotice"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          },
+          "omittedNotices": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "previewOnly": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "previewOnly"
+        ],
+        "type": "object"
+      },
       "RepositoryReport": {
         "additionalProperties": false,
         "properties": {
@@ -1918,6 +2045,30 @@
           "sourceTotal",
           "sourceChecked",
           "imageInconclusive"
+        ],
+        "type": "object"
+      },
+      "RepositoryRisk": {
+        "additionalProperties": false,
+        "properties": {
+          "kind": {
+            "type": "string"
+          },
+          "reason": {
+            "type": "string"
+          },
+          "server": {
+            "type": "string"
+          },
+          "version": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "server",
+          "version",
+          "kind",
+          "reason"
         ],
         "type": "object"
       },
@@ -2452,6 +2603,9 @@
           },
           "repositories": {
             "$ref": "#/components/schemas/RepositoryReport"
+          },
+          "repositoryFollowUp": {
+            "$ref": "#/components/schemas/RepositoryFollowUp"
           },
           "safety": {
             "$ref": "#/components/schemas/SweepSafety"
